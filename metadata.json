@@ -1,0 +1,6 @@
+{
+  "name": "DR MAYSAM — Dental Clinic Management System",
+  "description": "Enterprise bilingual Dental Clinic ERP with local SQLite database, interactive FDI odontogram, multi-currency accounting, medical imaging, printable A4/A5/thermal documents, and Google Drive backups.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

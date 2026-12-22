@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #174A78;
+  --color-navy-deep: #0F2A5C;
+  --color-navy-hover: #123A5E;
+  --color-navy-soft: #EAF1F8;
+  --color-pearl: #FFFFFF;
+  --color-canvas: #F3F5F7;
+  --color-gold: #C7A76C;
+  --color-gold-deep: #B4863A;
+  --color-gold-hi: #F1D891;
+  --color-ink: #29323D;
+  --color-ink-muted: #5B6877;
+  --color-line: #E1E6EC;
+  --color-success: #2E9D72;
+  --color-warning: #E6A23C;
+  --color-danger: #D9534F;
+
+  --font-sans: "Tajawal", "Jost", system-ui, -apple-system, sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-latin: "Jost", "Tajawal", system-ui, sans-serif;
+  --font-script: "Pinyon Script", cursive;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-canvas);
+  }
+
+  html[dir="ltr"] {
+    font-family: var(--font-latin);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Official Google Sign-In button styles */
+.gsi-material-button {
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  background-color: #ffffff;
+  border: 1px solid #d2d8e0;
+  border-radius: 6px;
+  color: #29323d;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Jost", "Tajawal", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  height: 40px;
+  padding: 0 16px;
+  position: relative;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  white-space: nowrap;
+}
+
+.gsi-material-button:hover:not(:disabled) {
+  background-color: #f8fafc;
+  border-color: #b7c2d0;
+  box-shadow: 0 1px 2px rgba(15, 42, 92, 0.08);
+}
+
+.gsi-material-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.gsi-material-button-content-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gsi-material-button-icon {
+  height: 18px;
+  width: 18px;
+  flex-shrink: 0;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cdd5df;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #aeb9c7;
+}
+
+/* Print media rules for A4, A5, 80mm, 58mm */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

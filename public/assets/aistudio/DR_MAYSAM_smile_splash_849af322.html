@@ -1,0 +1,219 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>DR MAYSAM smile splash</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Flat motion-graphics logo splash for DR MAYSAM, a dental clinic management app. White arcs spin and collapse into a winking smiley face on a solid navy screen, the screen shrinks into a tooth-shaped logo, then the name, a rule, the subtitle and a loading bar wipe in. Has replay, pause and a timeline slider. Also called logo reveal or loading animation.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@300;400;500&family=Pinyon+Script&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+/* Layout: 16:9 splash (1280x720 design size) scaled to fit, controls beneath.
+   Story: solid brand colour -> spinning arcs -> smiley wink -> colour field shrinks into the tooth mark -> name wipes in -> loader. */
+:root {
+  --page: #070d1c;
+  --ink: #e8eefb;
+  --muted: #8fa0c4;
+  --mark: #0f2a5c;      /* brand colour: start screen and the tooth mark */
+  --face: #ffffff;
+  --gold: #c39a45;
+  --gold-hi: #f1d891;
+  --text-sub: #3a4d7a;
+  --line: #22335c;
+  --btn: #13224a;
+  --btn-hi: #1b3170;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font-family: "Tajawal", system-ui, sans-serif;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px;
+}
+.wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; background: #fff;
+  box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 0 0 1px var(--line); }
+.stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; background: #fff; }
+.stage > * { position: absolute; }
+.gfx { left: 0; top: 0; width: 1280px; height: 720px; }
+
+.lock { left: 427px; top: 236px; width: 760px; }
+.title { font: 700 96px/1 "Cormorant Garamond", Georgia, serif; letter-spacing: .03em; color: var(--mark); white-space: nowrap; will-change: clip-path, transform; }
+.subrow { margin-top: 16px; display: flex; align-items: center; gap: 16px; will-change: opacity, transform; }
+.rule { width: 92px; height: 2px; background: var(--gold); transform-origin: 0 50%; }
+.sub { font: 400 24px/1.2 "Jost", sans-serif; color: var(--text-sub); letter-spacing: .06em; white-space: nowrap; }
+.tag { margin-top: 14px; font: 400 42px/1.3 "Pinyon Script", cursive; color: #b4863a; white-space: nowrap; padding-right: 12px; }
+
+.loader { left: 0; right: 0; top: 566px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.bar { position: relative; width: 440px; height: 6px; border-radius: 3px; background: rgba(15,42,92,.12); overflow: hidden; }
+.bar .f { position: absolute; inset: 0; transform-origin: 0 50%; background: linear-gradient(90deg, #0f2a5c, #2a5db0 70%, #c39a45); border-radius: 3px; }
+.bar .s { position: absolute; top: 0; bottom: 0; width: 90px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent); }
+.status { display: flex; align-items: center; gap: 14px; direction: rtl; font: 500 19px/1 "Tajawal", sans-serif; color: var(--text-sub); }
+.status .p { font: 400 15px/1 "Jost", sans-serif; letter-spacing: .06em; color: #6d7fa8; font-variant-numeric: tabular-nums; direction: ltr; min-width: 38px; text-align: left; }
+.foot { bottom: 14px; font: 400 13px "Jost", sans-serif; letter-spacing: .08em; color: #8a97b5; }
+
+.ctl { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ctl button { appearance: none; border: 1px solid var(--line); background: var(--btn); color: var(--ink); font: 500 15px "Tajawal", sans-serif; padding: 9px 18px; border-radius: 8px; cursor: pointer; }
+.ctl button:hover { background: var(--btn-hi); }
+.ctl button:focus-visible, .ctl input:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+.ctl .gold { background: linear-gradient(180deg, #d4ac5a, #b08532); color: #1a1204; border-color: #e6c77f; font-weight: 700; }
+.ctl .gold:hover { background: linear-gradient(180deg, #e2bd6c, #bd9138); }
+.ctl input[type=range] { flex: 1 1 200px; min-width: 0; accent-color: var(--gold); }
+.ctl .tm { font: 400 14px "Jost", sans-serif; color: var(--muted); font-variant-numeric: tabular-nums; direction: ltr; min-width: 92px; }
+.note { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+</style>
+
+<main class="wrap" lang="ar">
+  <div class="frame" id="frame">
+    <div class="stage" id="stage" dir="ltr">
+      <svg class="gfx" viewBox="0 0 1280 720" aria-hidden="true">
+        <rect id="cover" x="-10" y="-10" width="1300" height="740" fill="#0f2a5c"/>
+        <g id="tooth">
+          <path d="M100 22C78 4 40 6 28 40C18 70 36 100 40 130C44 165 42 215 58 228C72 238 80 200 88 172C92 158 108 158 112 172C120 200 128 238 142 228C158 215 156 165 160 130C164 100 182 70 172 40C160 6 122 4 100 22Z" fill="#0f2a5c" stroke="#0f2a5c" stroke-width="10" stroke-linejoin="round"/>
+        </g>
+        <g id="spark"><path d="M0 -16C2 -5 5 -2 16 0C5 2 2 5 0 16C-2 5 -5 2 -16 0C-5 -2 -2 -5 0 -16Z" fill="#f1d891" stroke="#b88a3a" stroke-width="1"/></g>
+        <g id="face">
+          <g id="arcs"><circle id="arc" cx="0" cy="0" r="70" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="0.2 0.1333"/></g>
+          <circle id="eL" r="7" fill="#fff"/>
+          <circle id="eR" r="7" fill="#fff"/>
+          <path id="smile" d="M-40 14Q0 58 40 14" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="0.001 2"/>
+        </g>
+      </svg>
+
+      <div class="lock" id="lock">
+        <div class="title" id="title">DR MAYSAM</div>
+        <div class="subrow" id="subrow"><div class="rule" id="rule"></div><div class="sub">Dental Clinic Management System</div></div>
+        <div class="tag" id="tag">Where Beauty Meets Dentistry</div>
+      </div>
+
+      <div class="loader" id="loader">
+        <div class="bar"><div class="f" id="bf"></div><div class="s" id="bs"></div></div>
+        <div class="status"><span id="stxt">جاري تحميل النظام</span><span class="p" id="spct">0%</span></div>
+      </div>
+      <div class="foot" id="foot1" style="left:44px">© 2026 DR MAYSAM</div>
+      <div class="foot" id="foot2" style="right:44px">Version 1.3.0</div>
+    </div>
+  </div>
+
+  <div class="ctl">
+    <button class="gold" id="replay" type="button">إعادة التشغيل</button>
+    <button id="pp" type="button">إيقاف مؤقت</button>
+    <input id="seek" type="range" min="0" max="10.5" step="0.01" value="0" aria-label="الخط الزمني">
+    <span class="tm" id="tm">0.0 / 10.5 s</span>
+  </div>
+  <p class="note">المدة نحو 9 ثوانٍ: أقواس تدور ثم تصير وجهاً مبتسماً يغمز، تنكمش الشاشة الكحلية إلى شكل سن، تظهر الكلمة بمسح أفقي، ثم يبدأ شريط التحميل. لون العلامة يتغير من متغير <b>--mark</b> في أعلى الكود.</p>
+</main>
+
+<script>
+(function () {
+  var END = 10.5;
+  var $ = function (id) { return document.getElementById(id); };
+  var clamp = function (x) { return Math.min(1, Math.max(0, x)); };
+  var prog = function (t, a, b) { return clamp((t - a) / (b - a)); };
+  var eo3 = function (x) { return 1 - Math.pow(1 - x, 3); };
+  var eio3 = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  var eback = function (x) { var c = 1.70158, c3 = c + 1; return 1 + c3 * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+
+  var frame = $('frame'), stage = $('stage');
+  function fit() { stage.style.transform = 'scale(' + (frame.clientWidth / 1280) + ')'; }
+  fit();
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(frame); else window.addEventListener('resize', fit);
+
+  var E = {};
+  ['cover', 'tooth', 'spark', 'face', 'arcs', 'arc', 'eL', 'eR', 'smile', 'title', 'subrow', 'rule', 'tag', 'loader', 'bf', 'bs', 'stxt', 'spct', 'foot1', 'foot2'].forEach(function (id) { E[id] = $(id); });
+
+  var CX = 640, CY = 322;
+
+  function render(t) {
+    /* mark position: face anchor starts at screen centre, then slides left as the name wipes in */
+    var ax = CX - 332 * eio3(prog(t, 4.0, 4.9)), ay = CY;
+
+    /* the colour field shrinks into the tooth (13x covers the screen) */
+    var e = eio3(prog(t, 3.0, 4.0));
+    var s = 13 * Math.pow(1.1 / 13, e);
+    if (t > 4.0) { var b = t - 4.0; s *= 1 + .05 * Math.exp(-b * 5) * Math.sin(b * 14); }
+    E.tooth.setAttribute('transform', 'translate(' + ax + ' ' + ay + ') scale(' + s + ') translate(-100 -112)');
+    E.cover.style.display = s > 11.5 ? 'block' : 'none';
+
+    /* spark on the tooth */
+    var sp = eo3(prog(t, 5.0, 5.6)), tw = 1 + .2 * Math.sin(t * 3.2);
+    E.spark.setAttribute('transform', 'translate(' + (ax + 88) + ' ' + (ay - 88) + ') rotate(' + (t * 20) + ') scale(' + (sp * tw * .9) + ')');
+
+    /* face */
+    var ant = .08 * Math.sin(Math.PI * prog(t, 2.75, 3.1));
+    var fs = 1 - .42 * e + ant;
+    var tilt = -5 * Math.sin(Math.PI * prog(t, 2.45, 3.0));
+    E.face.setAttribute('transform', 'translate(' + ax + ' ' + ay + ') rotate(' + tilt + ') scale(' + fs + ')');
+
+    /* arcs spin, shrink, become dots */
+    var spin = 540 * eo3(prog(t, 0, 1.4));
+    var r = 70 - 62 * eio3(prog(t, .5, 1.3));
+    var len = .2 * (1 - eio3(prog(t, .8, 1.3))) + .002;
+    E.arc.setAttribute('r', r);
+    E.arc.setAttribute('stroke-dasharray', len + ' ' + (1 / 3 - len));
+    E.arcs.setAttribute('transform', 'rotate(' + spin + ')');
+    E.arcs.style.opacity = eo3(prog(t, 0, .2)) * (1 - prog(t, 1.15, 1.4));
+
+    /* eyes pop out, smile grows from a dot */
+    var pe = prog(t, 1.2, 1.75), eb = pe > 0 ? eback(pe) : 0;
+    var vanish = 1 - eo3(prog(t, 3.3, 3.8));
+    var k = Math.max(0, eb) * vanish;
+    E.eL.setAttribute('cx', -28 * Math.max(0, eb)); E.eL.setAttribute('cy', -16 * Math.max(0, eb));
+    E.eR.setAttribute('cx', 28 * Math.max(0, eb)); E.eR.setAttribute('cy', -16 * Math.max(0, eb));
+    E.eL.setAttribute('transform', 'translate(' + (-28 * eb) + ' ' + (-16 * eb) + ') scale(' + k + ') translate(' + (28 * eb) + ' ' + (16 * eb) + ')');
+    var w = eo3(prog(t, 2.5, 2.7));
+    E.eR.setAttribute('transform', 'translate(' + (28 * eb) + ' ' + (-16 * eb) + ') scale(' + (k * (1 + .3 * w)) + ' ' + (k * (1 - .78 * w)) + ') translate(' + (-28 * eb) + ' ' + (16 * eb) + ')');
+    E.eL.setAttribute('cx', -28 * eb); E.eL.setAttribute('cy', -16 * eb);
+    E.eR.setAttribute('cx', 28 * eb); E.eR.setAttribute('cy', -16 * eb);
+    E.eL.setAttribute('transform', 'translate(' + (-28 * eb) + ' ' + (-16 * eb) + ') scale(' + k + ') translate(' + (28 * eb) + ' ' + (16 * eb) + ')');
+
+    var L = Math.max(.001, eo3(prog(t, 1.45, 2.2)));
+    E.smile.setAttribute('stroke-dasharray', L + ' 2');
+    E.smile.setAttribute('stroke-dashoffset', -(.5 - L / 2));
+    E.smile.style.opacity = prog(t, 1.4, 1.5);
+
+    /* name wipe, rule, subtitle, tagline */
+    var tp = eio3(prog(t, 4.3, 5.4));
+    E.title.style.clipPath = 'inset(-12px ' + ((1 - tp) * 100) + '% -12px 0)';
+    E.title.style.transform = 'translateX(' + ((1 - tp) * -36) + 'px)';
+    var sb = eo3(prog(t, 5.0, 5.8));
+    E.subrow.style.opacity = sb; E.subrow.style.transform = 'translateY(' + ((1 - sb) * 12) + 'px)';
+    E.rule.style.transform = 'scaleX(' + eo3(prog(t, 5.0, 5.7)) + ')';
+    var tg = eio3(prog(t, 5.7, 6.7));
+    E.tag.style.opacity = tg > 0 ? 1 : 0;
+    E.tag.style.clipPath = 'inset(-10px ' + ((1 - tg) * 100) + '% -10px 0)';
+
+    /* loader */
+    E.loader.style.opacity = eo3(prog(t, 6.0, 6.6));
+    var q = prog(t, 6.2, 9.2), pct = eio3(q);
+    E.bf.style.transform = 'scaleX(' + pct + ')';
+    E.bs.style.left = (((t * .55) % 1.5) * 560 - 120) + 'px';
+    E.bs.style.opacity = q < 1 ? .9 : 0;
+    var dots = '...'.slice(0, Math.floor(t * 2.6) % 4);
+    E.stxt.textContent = q >= 1 ? '\u2713 النظام جاهز' : 'جاري تحميل النظام' + dots;
+    E.spct.textContent = Math.round(pct * 100) + '%';
+    var fa = eo3(prog(t, 5.6, 6.3));
+    E.foot1.style.opacity = fa; E.foot2.style.opacity = fa;
+  }
+
+  var t = 0, playing = true, last = null;
+  var seek = $('seek'), tm = $('tm'), pp = $('pp');
+  function show() { render(t); seek.value = t; tm.textContent = t.toFixed(1) + ' / ' + END.toFixed(1) + ' s'; }
+  function setPlaying(v) { playing = v; pp.textContent = v ? 'إيقاف مؤقت' : 'متابعة'; last = null; }
+  function tick(now) {
+    if (playing) {
+      if (last !== null) t = Math.min(END, t + (now - last) / 1000);
+      last = now;
+      if (t >= END) setPlaying(false);
+    }
+    show(); requestAnimationFrame(tick);
+  }
+  $('replay').addEventListener('click', function () { t = 0; setPlaying(true); });
+  pp.addEventListener('click', function () { if (!playing && t >= END) t = 0; setPlaying(!playing); });
+  seek.addEventListener('input', function () { t = parseFloat(seek.value); setPlaying(false); show(); });
+  window.__seek = function (x) { t = x; setPlaying(false); show(); };
+
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { t = END; setPlaying(false); }
+  show(); requestAnimationFrame(tick);
+})();
+</script>
+
+</body></html>
