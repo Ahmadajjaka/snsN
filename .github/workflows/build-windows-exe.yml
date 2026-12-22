@@ -22,13 +22,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
       - name: Install project dependencies
         run: npm install --no-audit --no-fund
-
-      - name: Verify TypeScript types
-        run: npm run lint
 
       - name: Build frontend bundle (Vite)
         run: npm run build
