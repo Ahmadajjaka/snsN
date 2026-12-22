@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   BarChart3,
@@ -12,6 +12,8 @@ import {
   LogOut,
   Menu,
   Package,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   Settings,
   Stethoscope,
@@ -41,19 +43,50 @@ import { NAV_LABELS, tr } from './lib/i18n';
 import { checkFolderPermission, getSavedBackupFolderHandle, writeSnapshotToPcFolder } from './lib/pcBackupFolder';
 import type { AuthUser, Lang, NavModule, Patient, PrintDocPayload } from './types';
 
-const NAV_ITEMS: Array<{ key: NavModule; icon: typeof LayoutDashboard }> = [
-  { key: 'dashboard', icon: LayoutDashboard },
-  { key: 'patients', icon: Users },
-  { key: 'appointments', icon: Calendar },
-  { key: 'odontogram', icon: Activity },
-  { key: 'treatments', icon: Stethoscope },
-  { key: 'plans', icon: ClipboardList },
-  { key: 'lab_orders', icon: FlaskConical },
-  { key: 'prescriptions', icon: FileSignature },
-  { key: 'finance', icon: Wallet },
-  { key: 'inventory', icon: Package },
-  { key: 'reports', icon: BarChart3 },
-  { key: 'settings', icon: Settings },
+const NAV_GROUPS: Array<{
+  id: string;
+  ar: string;
+  en: string;
+  items: Array<{ key: NavModule; icon: typeof LayoutDashboard }>;
+}> = [
+  {
+    id: 'front',
+    ar: 'الاستقبال والملفات',
+    en: 'Reception',
+    items: [
+      { key: 'dashboard', icon: LayoutDashboard },
+      { key: 'patients', icon: Users },
+      { key: 'appointments', icon: Calendar },
+    ],
+  },
+  {
+    id: 'clinical',
+    ar: 'العيادة والمختبر',
+    en: 'Clinical & Lab',
+    items: [
+      { key: 'odontogram', icon: Activity },
+      { key: 'treatments', icon: Stethoscope },
+      { key: 'plans', icon: ClipboardList },
+      { key: 'lab_orders', icon: FlaskConical },
+      { key: 'prescriptions', icon: FileSignature },
+    ],
+  },
+  {
+    id: 'finance',
+    ar: 'المالية والمخزون',
+    en: 'Finance & Stock',
+    items: [
+      { key: 'finance', icon: Wallet },
+      { key: 'inventory', icon: Package },
+      { key: 'reports', icon: BarChart3 },
+    ],
+  },
+  {
+    id: 'system',
+    ar: 'الإدارة',
+    en: 'System',
+    items: [{ key: 'settings', icon: Settings }],
+  },
 ];
 
 export default function App() {
@@ -62,6 +95,13 @@ export default function App() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [activeNav, setActiveNav] = useState<NavModule>('dashboard');
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('drmaysam_sidebar_collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   const [clinicSettings, setClinicSettings] = useState<Record<string, string>>({ version: '1.3.0' });
   const [presets, setPresets] = useState<FieldPresetsMap>(DEFAULT_FIELD_PRESETS);
@@ -70,6 +110,7 @@ export default function App() {
   const [printDoc, setPrintDoc] = useState<PrintDocPayload | null>(null);
 
   // Global search
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<{
     patients: Array<{ id: string; patient_code: string; full_name: string; phone: string }>;
@@ -254,6 +295,35 @@ export default function App() {
     setSearchResults(null);
   };
 
+  const toggleSidebarCollapsed = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('drmaysam_sidebar_collapsed', next ? '1' : '0');
+      } catch {
+        // ignore storage restrictions
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (stage !== 'app') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+      } else if (e.key === 'Escape') {
+        setSearchResults(null);
+        setNotifOpen(false);
+        setMobileMenu(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [stage]);
+
   if (stage === 'splash') {
     return (
       <SplashScreen
@@ -289,13 +359,15 @@ export default function App() {
     year: 'numeric',
   });
 
+  const activeGroup = NAV_GROUPS.find((g) => g.items.some((i) => i.key === activeNav));
+
   return (
-    <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="min-h-screen flex bg-[#F3F5F7] text-[#29323D]">
-      {/* Sidebar Desktop + Mobile Drawer */}
+    <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="min-h-screen flex bg-[#EEF2F6] text-[#1F2933]">
+      {/* Sidebar Desktop (Collapsible Rail) + Mobile Drawer */}
       <aside
-        className={`no-print fixed inset-y-0 z-40 w-[248px] bg-[#0F2A5C] text-white flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
-          lang === 'ar' ? 'right-0' : 'left-0'
-        } ${
+        className={`no-print fixed inset-y-0 z-40 bg-[#0F2A5C] text-white flex flex-col transition-all duration-150 lg:static lg:translate-x-0 shrink-0 ${
+          sidebarCollapsed ? 'lg:w-[60px] w-[224px]' : 'w-[224px]'
+        } ${lang === 'ar' ? 'right-0 border-l border-[#091D42]' : 'left-0 border-r border-[#091D42]'} ${
           mobileMenu
             ? 'translate-x-0'
             : lang === 'ar'
@@ -303,18 +375,19 @@ export default function App() {
             : '-translate-x-full'
         }`}
       >
-        <div className="px-5 py-5 border-b border-white/10 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-3 min-w-0">
-            <ToothMark size={36} variant="gold" />
-            <div className="min-w-0" dir="ltr">
+        <div
+          className={`h-12 px-3 border-b border-white/10 flex items-center gap-2 shrink-0 ${
+            sidebarCollapsed ? 'lg:justify-center justify-between' : 'justify-between'
+          }`}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <ToothMark size={28} variant="gold" />
+            <div className={`min-w-0 ${sidebarCollapsed ? 'lg:hidden' : ''}`} dir="ltr">
               <div
-                className="text-lg font-bold tracking-wide text-white leading-none"
+                className="text-[15px] font-bold tracking-wide text-white leading-none whitespace-nowrap"
                 style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
               >
                 DR MAYSAM
-              </div>
-              <div className="text-[10px] text-[#F1D891] mt-1 tracking-wide truncate">
-                Dental Clinic ERP
               </div>
             </div>
           </div>
@@ -322,67 +395,100 @@ export default function App() {
             type="button"
             onClick={() => setMobileMenu(false)}
             className="lg:hidden text-white/70 hover:text-white p-1"
+            aria-label="Close navigation"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-          {NAV_ITEMS.map(({ key, icon: Icon }) => {
-            const active = activeNav === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => {
-                  setActiveNav(key);
-                  if (key !== 'patients') setSelectedPatientId(null);
-                  setMobileMenu(false);
-                }}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-md text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                  active
-                    ? 'bg-[#174A78] text-white border border-[#C7A76C]/35'
-                    : 'text-white/75 hover:bg-white/8 hover:text-white border border-transparent'
-                }`}
-              >
-                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#F1D891]' : 'text-white/65'}`} />
-                <span className="truncate">{NAV_LABELS[key][lang]}</span>
-              </button>
-            );
-          })}
+        <nav className="flex-1 overflow-y-auto px-2 py-2.5 space-y-3">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.id} className="space-y-0.5">
+              {!sidebarCollapsed && (
+                <div className="px-2.5 pb-1 text-[10px] font-medium text-white/45 tracking-wide truncate">
+                  {group[lang]}
+                </div>
+              )}
+              {group.items.map(({ key, icon: Icon }) => {
+                const active = activeNav === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    title={sidebarCollapsed ? NAV_LABELS[key][lang] : undefined}
+                    onClick={() => {
+                      setActiveNav(key);
+                      if (key !== 'patients') setSelectedPatientId(null);
+                      setMobileMenu(false);
+                    }}
+                    className={`w-full flex items-center gap-2.5 h-8 rounded text-[12.5px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      sidebarCollapsed ? 'lg:justify-center lg:px-0 px-2.5' : 'px-2.5'
+                    } ${
+                      active
+                        ? 'bg-[#174A78] text-white'
+                        : 'text-white/75 hover:bg-white/8 hover:text-white'
+                    }`}
+                  >
+                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#E9CF8E]' : 'text-white/60'}`} />
+                    <span className={`truncate ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
+                      {NAV_LABELS[key][lang]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
-        <div className="p-4 border-t border-white/10 space-y-3">
-          <div className="flex items-center gap-2.5">
+        <div className="p-2 border-t border-white/10 space-y-2 shrink-0">
+          <div className={`flex items-center gap-2 px-1 ${sidebarCollapsed ? 'lg:justify-center' : ''}`}>
             {user.avatarUrl ? (
               <img
                 src={user.avatarUrl}
                 alt={lang === 'ar' ? user.fullNameAr : user.fullNameEn}
-                className="w-9 h-9 rounded-md object-cover border border-[#C7A76C]/40 shrink-0"
+                referrerPolicy="no-referrer"
+                className="w-7 h-7 rounded object-cover border border-white/20 shrink-0"
               />
             ) : (
-              <div className="w-9 h-9 rounded-md bg-[#174A78] text-[#F1D891] flex items-center justify-center font-bold text-sm shrink-0">
+              <div className="w-7 h-7 rounded bg-[#174A78] text-[#E9CF8E] flex items-center justify-center font-bold text-xs shrink-0">
                 {(lang === 'ar' ? user.fullNameAr : user.fullNameEn).charAt(0)}
               </div>
             )}
-            <div className="min-w-0">
-              <div className="text-xs font-semibold text-white truncate">
+            <div className={`min-w-0 ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
+              <div className="text-[11.5px] font-semibold text-white truncate leading-tight">
                 {lang === 'ar' ? user.fullNameAr : user.fullNameEn}
               </div>
-              <div className="text-[11px] text-white/60 truncate">
+              <div className="text-[10px] text-white/55 truncate leading-tight">
                 {lang === 'ar' ? user.roleLabelAr : user.roleLabelEn}
               </div>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 py-2 text-xs text-white/80 hover:text-white bg-white/8 hover:bg-white/15 rounded-md cursor-pointer transition-colors"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>{tr(lang, 'تسجيل الخروج', 'Sign Out')}</span>
-          </button>
+          <div className={`flex items-center gap-1.5 ${sidebarCollapsed ? 'lg:flex-col' : ''}`}>
+            <button
+              type="button"
+              onClick={handleLogout}
+              title={tr(lang, 'تسجيل الخروج', 'Sign Out')}
+              className="flex-1 w-full flex items-center justify-center gap-1.5 h-7 text-[11px] text-white/75 hover:text-white bg-white/6 hover:bg-white/12 rounded cursor-pointer transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5 shrink-0" />
+              <span className={sidebarCollapsed ? 'lg:hidden' : ''}>
+                {tr(lang, 'خروج', 'Sign Out')}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={toggleSidebarCollapsed}
+              title={
+                sidebarCollapsed
+                  ? tr(lang, 'توسيع القائمة الجانبية', 'Expand sidebar')
+                  : tr(lang, 'طي القائمة الجانبية', 'Collapse sidebar')
+              }
+              className="hidden lg:flex items-center justify-center w-7 h-7 text-white/65 hover:text-white hover:bg-white/10 rounded cursor-pointer shrink-0 transition-colors"
+            >
+              {sidebarCollapsed ? <PanelLeftOpen className="w-3.5 h-3.5" /> : <PanelLeftClose className="w-3.5 h-3.5" />}
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -395,44 +501,63 @@ export default function App() {
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Top Bar */}
-        <header className="no-print sticky top-0 z-20 h-16 bg-white border-b border-[#E1E6EC] px-4 lg:px-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        {/* Slim Desktop Command Bar */}
+        <header className="no-print sticky top-0 z-20 h-12 bg-white border-b border-[#D8E0E8] px-3.5 lg:px-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenu(true)}
-              className="lg:hidden p-2 rounded-md border border-[#E1E6EC] text-[#174A78]"
+              className="lg:hidden p-1.5 rounded border border-[#D8E0E8] text-[#174A78]"
+              aria-label="Open navigation"
             >
               <Menu className="w-4 h-4" />
             </button>
-            <div className="min-w-0">
-              <h1 className="text-base font-bold text-[#0F2A5C] truncate whitespace-nowrap">
+            <div className="flex items-center gap-2 min-w-0">
+              {activeGroup && (
+                <span className="text-xs text-[#6B7A8C] hidden sm:inline whitespace-nowrap">
+                  {activeGroup[lang]}
+                </span>
+              )}
+              {activeGroup && <span className="text-[#C3CDD8] hidden sm:inline">/</span>}
+              <h1 className="text-sm font-bold text-[#0F2A5C] truncate whitespace-nowrap">
                 {NAV_LABELS[activeNav][lang]}
               </h1>
-              <div className="text-[11px] text-[#8A97A8] hidden sm:block truncate">{todayFormatted}</div>
+              <span className="text-[#D8E0E8] hidden xl:inline">·</span>
+              <span className="text-[11px] text-[#6B7A8C] hidden xl:inline whitespace-nowrap tabular-nums">
+                {todayFormatted}
+              </span>
             </div>
           </div>
 
-          {/* Global Search */}
-          <div className="relative flex-1 max-w-sm hidden md:block">
+          {/* Global Search (Ctrl+K) */}
+          <div className="relative flex-1 max-w-md hidden md:block">
             <Search
-              className={`w-4 h-4 text-[#8CA0B5] absolute top-1/2 -translate-y-1/2 ${
-                lang === 'ar' ? 'right-3' : 'left-3'
+              className={`w-3.5 h-3.5 text-[#7B8A9A] absolute top-1/2 -translate-y-1/2 pointer-events-none ${
+                lang === 'ar' ? 'right-2.5' : 'left-2.5'
               }`}
             />
             <input
+              ref={searchInputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={tr(lang, 'بحث عام (مرضى، فواتير، مواعيد)...', 'Global search (patients, invoices)...')}
-              className={`w-full h-9 rounded-md border border-[#E1E6EC] bg-[#F8FAFC] text-xs focus:outline-none focus:border-[#174A78] focus:bg-white ${
-                lang === 'ar' ? 'pr-9 pl-3' : 'pl-9 pr-3'
+              placeholder={tr(lang, 'بحث سريع عن مريض أو فاتورة...', 'Quick search patient or invoice...')}
+              className={`w-full h-8 rounded border border-[#D8E0E8] bg-[#F5F7FA] text-xs focus:outline-none focus:border-[#174A78] focus:bg-white ${
+                lang === 'ar' ? 'pr-8 pl-14' : 'pl-8 pr-14'
               }`}
             />
+            <kbd
+              dir="ltr"
+              className={`absolute top-1/2 -translate-y-1/2 text-[10px] font-mono text-[#7B8A9A] pointer-events-none ${
+                lang === 'ar' ? 'left-2.5' : 'right-2.5'
+              }`}
+            >
+              Ctrl+K
+            </kbd>
             {searchResults && (
-              <div className="absolute top-11 inset-x-0 bg-white border border-[#E1E6EC] rounded-lg shadow-lg p-2 space-y-1 z-40">
+              <div className="absolute top-10 inset-x-0 bg-white border border-[#D8E0E8] rounded-md shadow-lg p-1.5 space-y-0.5 z-40 max-h-80 overflow-y-auto">
                 {searchResults.patients.length === 0 && searchResults.invoices.length === 0 ? (
-                  <div className="p-3 text-center text-xs text-[#5B6877]">
+                  <div className="p-3 text-center text-xs text-[#52606D]">
                     {tr(lang, 'لا توجد نتائج مطابقة.', 'No matching results.')}
                   </div>
                 ) : (
@@ -442,10 +567,10 @@ export default function App() {
                         key={p.id}
                         type="button"
                         onClick={() => openPatientDossier(p.id)}
-                        className="w-full text-start px-3 py-2 rounded hover:bg-[#F3F5F7] text-xs flex justify-between cursor-pointer"
+                        className="w-full text-start px-2.5 py-1.5 rounded hover:bg-[#EEF2F6] text-xs flex justify-between cursor-pointer"
                       >
-                        <span className="font-medium text-[#174A78]">{p.full_name}</span>
-                        <span className="font-mono text-[#8A97A8]">{p.patient_code}</span>
+                        <span className="font-medium text-[#174A78] truncate">{p.full_name}</span>
+                        <span className="font-mono text-[#6B7A8C] tabular-nums shrink-0">{p.patient_code}</span>
                       </button>
                     ))}
                     {searchResults.invoices.map((inv) => (
@@ -457,10 +582,10 @@ export default function App() {
                           setSearchQuery('');
                           setSearchResults(null);
                         }}
-                        className="w-full text-start px-3 py-2 rounded hover:bg-[#F3F5F7] text-xs flex justify-between cursor-pointer"
+                        className="w-full text-start px-2.5 py-1.5 rounded hover:bg-[#EEF2F6] text-xs flex justify-between cursor-pointer"
                       >
-                        <span>{inv.invoice_number} · {inv.patient_name}</span>
-                        <span className="font-mono text-[#2E9D72]">{inv.total} {inv.currency}</span>
+                        <span className="truncate">{inv.invoice_number} · {inv.patient_name}</span>
+                        <span className="font-mono text-[#1E7F5B] tabular-nums shrink-0">{inv.total} {inv.currency}</span>
                       </button>
                     ))}
                   </>
@@ -469,11 +594,11 @@ export default function App() {
             )}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => setLang((l) => (l === 'ar' ? 'en' : 'ar'))}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#174A78] bg-[#EAF1F8] hover:bg-[#DCE8F4] rounded-md cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 px-2.5 text-xs font-medium text-[#174A78] border border-[#D8E0E8] hover:bg-[#EEF2F6] rounded cursor-pointer whitespace-nowrap"
             >
               <Globe className="w-3.5 h-3.5" />
               <span>{lang === 'ar' ? 'EN' : 'AR'}</span>
@@ -483,27 +608,28 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setNotifOpen((v) => !v)}
-                className="relative p-2 rounded-md border border-[#E1E6EC] hover:bg-[#F3F5F7] text-[#5B6877] cursor-pointer"
+                className="relative h-8 w-8 flex items-center justify-center rounded border border-[#D8E0E8] hover:bg-[#EEF2F6] text-[#52606D] cursor-pointer"
                 aria-label="Notifications"
               >
                 <Bell className="w-4 h-4" />
                 {alerts.length > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#D9534F] text-white text-[10px] font-bold flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#B63E3A] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
                     {alerts.length}
                   </span>
                 )}
               </button>
               {notifOpen && (
                 <div
-                  className={`absolute top-11 w-72 bg-white border border-[#E1E6EC] rounded-lg shadow-lg p-3 z-40 space-y-2 ${
+                  className={`absolute top-10 w-80 bg-white border border-[#D8E0E8] rounded-md shadow-lg p-2.5 z-40 space-y-1.5 ${
                     lang === 'ar' ? 'left-0' : 'right-0'
                   }`}
                 >
-                  <div className="text-xs font-semibold text-[#0F2A5C] pb-1.5 border-b border-[#F0F2F5]">
-                    {tr(lang, 'التنبيهات السريرية والمخزنية', 'Clinic Alerts')}
+                  <div className="text-xs font-semibold text-[#0F2A5C] pb-1.5 border-b border-[#E5EBF0] flex items-center justify-between">
+                    <span>{tr(lang, 'تنبيهات العيادة', 'Clinic Alerts')}</span>
+                    <span className="font-mono text-[11px] text-[#6B7A8C] tabular-nums">{alerts.length}</span>
                   </div>
                   {alerts.length === 0 ? (
-                    <div className="text-xs text-[#5B6877] py-2">{tr(lang, 'لا توجد تنبيهات حالية.', 'All clear.')}</div>
+                    <div className="text-xs text-[#52606D] py-2">{tr(lang, 'لا توجد تنبيهات حالية.', 'All clear.')}</div>
                   ) : (
                     alerts.map((al, i) => (
                       <button
@@ -513,10 +639,10 @@ export default function App() {
                           setActiveNav(al.nav);
                           setNotifOpen(false);
                         }}
-                        className="w-full text-start p-2 rounded hover:bg-[#F3F5F7] cursor-pointer"
+                        className="w-full text-start px-2 py-1.5 rounded hover:bg-[#EEF2F6] cursor-pointer"
                       >
-                        <div className="text-xs text-[#29323D] font-medium">{al.title}</div>
-                        <div className="text-[10px] text-[#8A97A8]">{al.meta}</div>
+                        <div className="text-xs text-[#1F2933] font-medium">{al.title}</div>
+                        <div className="text-[10.5px] text-[#6B7A8C]">{al.meta}</div>
                       </button>
                     ))
                   )}
@@ -526,8 +652,8 @@ export default function App() {
           </div>
         </header>
 
-        {/* Active Module Viewport */}
-        <main className="flex-1 p-4 lg:p-6 max-w-[1440px] w-full mx-auto">
+        {/* Full-Width Desktop Module Viewport */}
+        <main className="flex-1 p-3.5 lg:p-4 w-full min-w-0">
           {activeNav === 'dashboard' && (
             <DashboardView lang={lang} onNavigate={setActiveNav} onOpenPatient={openPatientDossier} />
           )}

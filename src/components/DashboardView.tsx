@@ -199,126 +199,124 @@ export function DashboardView({ lang, onNavigate, onOpenPatient }: DashboardView
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       {kpis.totalPatients === 0 && (
-        <div className="bg-white rounded-lg border border-[#E1E6EC] p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="bg-white rounded-md border border-[#D8E0E8] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-[#0F2A5C]">
-              {tr(lang, 'مرحباً بك في عيادتك الجديدة — بيانات حقيقية 100%', 'Welcome to Your Clean Clinic Workspace')}
+            <h2 className="text-sm font-bold text-[#0F2A5C]">
+              {tr(lang, 'قاعدة بيانات جاهزة ونظيفة — بدون أي بيانات تجريبية', 'Clean Clinic Database Ready')}
             </h2>
-            <p className="text-xs text-[#5B6877] mt-1">
+            <p className="text-xs text-[#52606D] mt-0.5">
               {tr(
                 lang,
-                'لا توجد أي بيانات وهمية. ابدأ بإضافة أول مريض أو مراجعة قائمة الخدمات والأسعار.',
-                'Zero dummy records loaded. Start by adding your first patient or reviewing your service catalog and prices.',
+                'ابدأ بتسجيل أول مريض أو مراجعة قائمة الخدمات والأسعار.',
+                'Add your first patient or configure your service catalog and pricing.',
               )}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => onNavigate('patients')}
-              className="h-9 px-4 rounded-md bg-[#174A78] hover:bg-[#123A5E] text-white text-xs font-medium cursor-pointer whitespace-nowrap"
+              className="h-8 px-3.5 rounded bg-[#174A78] hover:bg-[#123A5E] text-white text-xs font-medium cursor-pointer whitespace-nowrap"
             >
-              {tr(lang, 'إضافة أول مريض', 'Add First Patient')}
+              {tr(lang, 'إضافة مريض', 'Add Patient')}
             </button>
             <button
               type="button"
               onClick={() => onNavigate('treatments')}
-              className="h-9 px-4 rounded-md border border-[#E1E6EC] bg-white hover:bg-[#F3F5F7] text-[#0F2A5C] text-xs font-medium cursor-pointer whitespace-nowrap"
+              className="h-8 px-3.5 rounded border border-[#D8E0E8] bg-white hover:bg-[#EEF2F6] text-[#0F2A5C] text-xs font-medium cursor-pointer whitespace-nowrap"
             >
-              {tr(lang, 'قائمة الخدمات والأسعار', 'Service Catalog')}
+              {tr(lang, 'الخدمات والأسعار', 'Service Catalog')}
             </button>
           </div>
         </div>
       )}
 
-      {/* KPI Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {kpiCards.map((card) => {
-          const Icon = card.icon;
-          return (
+      {/* Unified Compact Clinical KPI Ledger Strip */}
+      <div className="bg-white rounded-md border border-[#D8E0E8] overflow-hidden">
+        <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 divide-y md:divide-y-0 divide-[#E5EBF0]">
+          {kpiCards.map((card, idx) => (
             <button
               key={card.label}
               type="button"
               onClick={card.action}
-              className="text-start bg-white rounded-lg border border-[#E1E6EC] hover:border-[#174A78]/35 p-4 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+              className={`text-start px-3.5 py-2.5 hover:bg-[#F5F8FB] transition-colors cursor-pointer min-w-0 ${
+                idx > 0 ? (lang === 'ar' ? 'xl:border-r md:border-r border-[#E5EBF0]' : 'xl:border-l md:border-l border-[#E5EBF0]') : ''
+              } ${idx >= 4 ? 'md:border-t xl:border-t-0 border-[#E5EBF0]' : ''}`}
             >
-              <div className="min-w-0">
-                <div className="text-xs text-[#5B6877] truncate">{card.label}</div>
-                <div className="mt-1.5 text-2xl font-bold text-[#29323D] tabular-nums">{card.value}</div>
-              </div>
-              <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${card.tone}`}>
-                <Icon className="w-5 h-5" />
+              <div className="text-[11px] text-[#52606D] truncate">{card.label}</div>
+              <div className="mt-1 text-lg font-bold text-[#1F2933] font-mono tabular-nums truncate">
+                {card.value}
               </div>
             </button>
-          );
-        })}
+          ))}
+        </div>
       </div>
 
       {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-8 bg-white rounded-lg border border-[#E1E6EC] p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-semibold text-[#29323D]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+        <div className="lg:col-span-8 bg-white rounded-md border border-[#D8E0E8] p-4">
+          <div className="flex items-center justify-between mb-2.5">
+            <h2 className="text-sm font-semibold text-[#0F2A5C]">
               {tr(lang, 'الإيرادات والمصروفات (آخر 6 أشهر)', 'Revenue & Expenses (Last 6 Months)')}
             </h2>
-            <div className="flex items-center gap-4 text-xs text-[#5B6877]">
+            <div className="flex items-center gap-4 text-[11px] text-[#52606D]">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-[#174A78]" />
+                <span className="w-2.5 h-2.5 rounded-[2px] bg-[#174A78]" />
                 {tr(lang, 'المقبوضات', 'Collected')}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-[#C7A76C]" />
+                <span className="w-2.5 h-2.5 rounded-[2px] bg-[#C7A76C]" />
                 {tr(lang, 'المصروفات', 'Expenses')}
               </span>
             </div>
           </div>
-          <div className="h-[260px] w-full" dir="ltr">
+          <div className="h-[220px] w-full" dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.monthlySeries} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+              <BarChart data={data.monthlySeries} margin={{ top: 6, right: 10, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E9EEF3" vertical={false} />
-                <XAxis dataKey="label" tick={{ fill: '#5B6877', fontSize: 12 }} axisLine={{ stroke: '#E1E6EC' }} tickLine={false} />
-                <YAxis tick={{ fill: '#5B6877', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="label" tick={{ fill: '#52606D', fontSize: 11 }} axisLine={{ stroke: '#D8E0E8' }} tickLine={false} />
+                <YAxis tick={{ fill: '#52606D', fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip
                   formatter={(value: unknown) => formatMoney(Number(value), 'USD')}
-                  contentStyle={{ borderRadius: 8, border: '1px solid #E1E6EC', fontSize: 12 }}
+                  contentStyle={{ borderRadius: 4, border: '1px solid #D8E0E8', fontSize: 12 }}
                 />
-                <Bar dataKey="revenue" fill="#174A78" radius={[4, 4, 0, 0]} maxBarSize={36} />
-                <Bar dataKey="expenses" fill="#C7A76C" radius={[4, 4, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="revenue" fill="#174A78" radius={[3, 3, 0, 0]} maxBarSize={32} />
+                <Bar dataKey="expenses" fill="#C7A76C" radius={[3, 3, 0, 0]} maxBarSize={32} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="lg:col-span-4 bg-white rounded-lg border border-[#E1E6EC] p-5 flex flex-col">
-          <h2 className="text-base font-semibold text-[#29323D] mb-2">
+        <div className="lg:col-span-4 bg-white rounded-md border border-[#D8E0E8] p-4 flex flex-col">
+          <h2 className="text-sm font-semibold text-[#0F2A5C] mb-1">
             {tr(lang, 'حالة المواعيد', 'Appointment Status')}
           </h2>
-          <div className="relative h-[190px] w-full" dir="ltr">
+          <div className="relative h-[160px] w-full" dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
                   data={data.apptStatuses}
                   dataKey="count"
                   nameKey="status"
-                  innerRadius={56}
-                  outerRadius={80}
+                  innerRadius={48}
+                  outerRadius={70}
                   paddingAngle={2}
                 >
                   {data.apptStatuses.map((entry) => (
                     <Cell key={entry.status} fill={PIE_COLORS[entry.status] || '#8CA0B5'} />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #E1E6EC', fontSize: 12 }} />
+                <Tooltip contentStyle={{ borderRadius: 4, border: '1px solid #D8E0E8', fontSize: 12 }} />
               </PieChart>
             </ResponsiveContainer>
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-2xl font-bold text-[#0F2A5C] tabular-nums">{attendancePct}%</span>
-              <span className="text-[11px] text-[#5B6877]">{tr(lang, 'نسبة الالتزام', 'Fulfillment')}</span>
+              <span className="text-xl font-bold text-[#0F2A5C] font-mono tabular-nums">{attendancePct}%</span>
+              <span className="text-[10.5px] text-[#52606D]">{tr(lang, 'الالتزام', 'Fulfillment')}</span>
             </div>
           </div>
-          <div className="mt-3 space-y-1.5 text-xs">
+          <div className="mt-2 space-y-1 text-[11.5px]">
             {data.apptStatuses.slice(0, 5).map((st) => {
               const meta = APPT_STATUS_META[st.status];
               return (
@@ -336,10 +334,10 @@ export function DashboardView({ lang, onNavigate, onOpenPatient }: DashboardView
       </div>
 
       {/* Bottom Tables Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 bg-white rounded-lg border border-[#E1E6EC] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#E1E6EC] flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[#29323D]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+        <div className="lg:col-span-7 bg-white rounded-md border border-[#D8E0E8] overflow-hidden">
+          <div className="px-4 py-2.5 border-b border-[#D8E0E8] flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-[#0F2A5C]">
               {tr(lang, 'المواعيد القادمة', 'Upcoming Appointments')}
             </h2>
             <button
@@ -351,26 +349,26 @@ export function DashboardView({ lang, onNavigate, onOpenPatient }: DashboardView
             </button>
           </div>
           {data.upcomingAppointments.length === 0 ? (
-            <div className="p-8 text-center text-sm text-[#5B6877]">
+            <div className="p-6 text-center text-xs text-[#52606D]">
               {tr(lang, 'لا توجد مواعيد قادمة مسجلة حالياً.', 'No upcoming appointments scheduled.')}
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-xs">
                 <thead>
-                  <tr className="bg-[#F8FAFC] text-xs text-[#5B6877] border-b border-[#E1E6EC]">
-                    <th className={`py-2.5 px-4 font-medium ${lang === 'ar' ? 'text-right' : 'text-left'}`}>{tr(lang, 'المريض', 'Patient')}</th>
-                    <th className={`py-2.5 px-4 font-medium ${lang === 'ar' ? 'text-right' : 'text-left'}`}>{tr(lang, 'الإجراء', 'Treatment')}</th>
-                    <th className={`py-2.5 px-4 font-medium ${lang === 'ar' ? 'text-right' : 'text-left'}`}>{tr(lang, 'الموعد', 'Time')}</th>
-                    <th className={`py-2.5 px-4 font-medium ${lang === 'ar' ? 'text-left' : 'text-right'}`}>{tr(lang, 'الحالة', 'Status')}</th>
+                  <tr className="bg-[#F5F7FA] text-[11px] text-[#52606D] border-b border-[#D8E0E8]">
+                    <th className={`py-2 px-3.5 font-medium ${lang === 'ar' ? 'text-right' : 'text-left'}`}>{tr(lang, 'المريض', 'Patient')}</th>
+                    <th className={`py-2 px-3.5 font-medium ${lang === 'ar' ? 'text-right' : 'text-left'}`}>{tr(lang, 'الإجراء', 'Treatment')}</th>
+                    <th className={`py-2 px-3.5 font-medium ${lang === 'ar' ? 'text-right' : 'text-left'}`}>{tr(lang, 'الموعد', 'Time')}</th>
+                    <th className={`py-2 px-3.5 font-medium ${lang === 'ar' ? 'text-left' : 'text-right'}`}>{tr(lang, 'الحالة', 'Status')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.upcomingAppointments.map((a) => {
                     const meta = APPT_STATUS_META[a.status];
                     return (
-                      <tr key={a.id} className="border-b border-[#F0F2F5] last:border-b-0 hover:bg-[#FAFBFD]">
-                        <td className="py-2.5 px-4">
+                      <tr key={a.id} className="border-b border-[#EEF2F6] last:border-b-0 hover:bg-[#F7F9FC]">
+                        <td className="py-1.5 px-3.5">
                           <button
                             type="button"
                             onClick={() => onOpenPatient(a.patient_id)}
@@ -378,13 +376,13 @@ export function DashboardView({ lang, onNavigate, onOpenPatient }: DashboardView
                           >
                             {a.patient_name}
                           </button>
-                          <div className="text-[11px] text-[#8A97A8] font-mono">{a.patient_code}</div>
+                          <div className="text-[10.5px] text-[#6B7A8C] font-mono tabular-nums">{a.patient_code}</div>
                         </td>
-                        <td className="py-2.5 px-4 text-[#29323D]">{a.treatment_type}</td>
-                        <td className="py-2.5 px-4 text-xs text-[#5B6877] font-mono tabular-nums" dir="ltr">
+                        <td className="py-1.5 px-3.5 text-[#1F2933]">{a.treatment_type}</td>
+                        <td className="py-1.5 px-3.5 text-[11px] text-[#52606D] font-mono tabular-nums" dir="ltr">
                           {a.start_datetime.slice(5, 10)} · {a.start_datetime.slice(11, 16)}
                         </td>
-                        <td className={`py-2.5 px-4 text-xs font-medium ${meta?.color || 'text-[#5B6877]'} ${lang === 'ar' ? 'text-left' : 'text-right'}`}>
+                        <td className={`py-1.5 px-3.5 text-[11px] font-medium ${meta?.color || 'text-[#52606D]'} ${lang === 'ar' ? 'text-left' : 'text-right'}`}>
                           {lang === 'ar' ? meta?.ar || a.status : meta?.en || a.status}
                         </td>
                       </tr>
@@ -396,11 +394,11 @@ export function DashboardView({ lang, onNavigate, onOpenPatient }: DashboardView
           )}
         </div>
 
-        <div className="lg:col-span-5 space-y-5">
+        <div className="lg:col-span-5 space-y-3.5">
           {/* Recent Operations */}
-          <div className="bg-white rounded-lg border border-[#E1E6EC] overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-[#E1E6EC] flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-[#29323D]">
+          <div className="bg-white rounded-md border border-[#D8E0E8] overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-[#D8E0E8] flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-[#0F2A5C]">
                 {tr(lang, 'آخر العمليات المالية', 'Recent Operations')}
               </h2>
               <button

@@ -6,22 +6,22 @@
   --color-navy-hover: #123A5E;
   --color-navy-soft: #EAF1F8;
   --color-pearl: #FFFFFF;
-  --color-canvas: #F3F5F7;
+  --color-canvas: #EEF2F6;
   --color-gold: #C7A76C;
   --color-gold-deep: #B4863A;
-  --color-gold-hi: #F1D891;
-  --color-ink: #29323D;
-  --color-ink-muted: #5B6877;
-  --color-line: #E1E6EC;
-  --color-success: #2E9D72;
-  --color-warning: #E6A23C;
-  --color-danger: #D9534F;
+  --color-gold-hi: #E9CF8E;
+  --color-ink: #1F2933;
+  --color-ink-muted: #52606D;
+  --color-line: #D8E0E8;
+  --color-success: #1E7F5B;
+  --color-warning: #A66A14;
+  --color-danger: #B63E3A;
 
-  --font-sans: "Tajawal", "Jost", system-ui, -apple-system, sans-serif;
+  --font-sans: "Tajawal", "Segoe UI", "Tahoma", system-ui, -apple-system, sans-serif;
   --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-latin: "Jost", "Tajawal", system-ui, sans-serif;
+  --font-latin: "Jost", "Segoe UI", "Tajawal", system-ui, sans-serif;
   --font-script: "Pinyon Script", cursive;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-mono: "IBM Plex Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
 }
 
 @layer base {
@@ -29,10 +29,24 @@
     font-family: var(--font-sans);
     color: var(--color-ink);
     background-color: var(--color-canvas);
+    font-size: 14px;
   }
 
   html[dir="ltr"] {
     font-family: var(--font-latin);
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  a:focus-visible {
+    outline: 2px solid rgba(23, 74, 120, 0.45);
+    outline-offset: 1px;
   }
 
   .tabular-nums {

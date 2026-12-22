@@ -1,0 +1,45 @@
+appId: com.drmaysam.dentalerp
+productName: DR MAYSAM Dental Clinic
+copyright: Copyright © 2026 DR MAYSAM Dental Clinic
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - dist-server/**/*
+  - electron/**/*
+  - build/icon.png
+  - package.json
+  - "!node_modules/**/*"
+  - "!**/*.map"
+
+asarUnpack:
+  - dist/**/*
+  - dist-server/**/*
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  requestedExecutionLevel: asInvoker
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: DR MAYSAM Dental Clinic
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  artifactName: DR-MAYSAM-Dental-Clinic-Setup-${version}-x64.${ext}
+
+portable:
+  artifactName: DR-MAYSAM-Dental-Clinic-Portable-${version}-x64.${ext}

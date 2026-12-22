@@ -756,9 +756,14 @@ export function SettingsView({
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-[#0F2A5C]">{tr(lang, 'قاعدة البيانات المحلية والنسخ اليدوية', 'Local SQLite Database & Snapshots')}</h3>
-                    <div className="text-[11px] text-[#5B6877] font-mono">
+                    <div className="text-[11px] text-[#52606D] font-mono">
                       {integrity ? `Integrity: ${integrity.result} · ${(integrity.sizeBytes / 1024).toFixed(1)} KB` : 'SQLite WAL'}
                     </div>
+                    {integrity?.path && (
+                      <div className="text-[10.5px] text-[#6B7A8C] font-mono break-all mt-0.5" dir="ltr">
+                        {integrity.path}
+                      </div>
+                    )}
                   </div>
                 </div>
                 <button

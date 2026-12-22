@@ -4,7 +4,9 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { DEFAULT_FIELD_PRESETS } from '../shared/presets.ts';
 
-export const DATA_DIR = path.resolve(process.cwd(), 'data');
+export const DATA_DIR = path.resolve(
+  process.env.CLINIC_DATA_DIR?.trim() || path.join(process.cwd(), 'data'),
+);
 export const BACKUPS_DIR = path.resolve(DATA_DIR, 'backups');
 export const DB_PATH = path.resolve(DATA_DIR, 'clinic.db');
 
@@ -16,6 +18,19 @@ export const db = new DatabaseSync(DB_PATH);
 db.exec('PRAGMA foreign_keys = ON;');
 db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA busy_timeout = 5000;');
+
+export function closeDatabaseSafely(): void {
+  try {
+    db.exec('PRAGMA wal_checkpoint(TRUNCATE);');
+  } catch {
+    // ignore if already closed or read-only
+  }
+  try {
+    db.close();
+  } catch {
+    // ignore if already closed
+  }
+}
 
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');

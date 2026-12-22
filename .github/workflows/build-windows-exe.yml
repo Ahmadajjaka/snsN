@@ -1,0 +1,67 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 (includes native node:sqlite)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Verify TypeScript types
+        run: npm run lint
+
+      - name: Build frontend bundle (Vite)
+        run: npm run build
+
+      - name: Bundle embedded Express & SQLite server
+        run: npm run build:server
+
+      - name: Generate Windows EXE icon (.ico & .png)
+        run: node scripts/generate-win-icon.mjs
+
+      - name: Package Windows Installer (NSIS) & Portable EXE
+        run: npx electron-builder --win nsis portable --x64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Generate SHA-256 checksums
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path release -Filter "*.exe"
+          if ($files.Count -eq 0) { throw "No .exe artifacts produced!" }
+          $lines = foreach ($f in $files) {
+            $hash = (Get-FileHash -Path $f.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($f.Name)"
+          }
+          $lines | Out-File -FilePath release/SHA256SUMS.txt -Encoding utf8
+          Get-Content release/SHA256SUMS.txt
+
+      - name: Upload Windows EXE artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: DR-MAYSAM-Dental-Clinic-Windows-EXE
+          path: |
+            release/*.exe
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30

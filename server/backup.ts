@@ -15,6 +15,7 @@ export const BACKUP_TABLES = [
   'treatments',
   'treatment_plans',
   'treatment_sessions',
+  'plan_installments',
   'invoices',
   'payments',
   'expenses',
@@ -23,6 +24,8 @@ export const BACKUP_TABLES = [
   'inventory_items',
   'attachments',
   'prescriptions',
+  'lab_orders',
+  'consent_forms',
   'audit_logs',
   'settings',
 ] as const;

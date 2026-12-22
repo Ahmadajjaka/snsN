@@ -20,6 +20,7 @@ import {
 import {
   BACKUPS_DIR,
   DB_PATH,
+  closeDatabaseSafely,
   db,
   generateId,
   getUserCount,
@@ -3717,10 +3718,24 @@ app.post('/api/database/stress-clear', requireRole(['Admin']), (req: AuthedReque
   });
 });
 
+app.get('/api/system/info', (_req, res) => {
+  res.json({
+    desktopMode: process.env.ELECTRON_DESKTOP === '1',
+    dbPath: DB_PATH,
+    backupsDir: BACKUPS_DIR,
+    nodeVersion: process.version,
+    platform: process.platform,
+    appVersion: getSettingsMap().version || '1.3.0',
+  });
+});
+
 // ======================== VITE / STATIC ========================
 async function startServer() {
-  if (process.env.NODE_ENV === 'production') {
-    const distDir = process.env.APP_DIST_DIR || path.resolve(process.cwd(), 'dist');
+  const isDesktop = process.env.ELECTRON_DESKTOP === '1';
+  const useStatic = process.env.NODE_ENV === 'production' || isDesktop;
+
+  if (useStatic) {
+    const distDir = path.resolve(process.env.APP_DIST_DIR?.trim() || path.join(process.cwd(), 'dist'));
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       res.sendFile(path.resolve(distDir, 'index.html'));
@@ -3734,8 +3749,16 @@ async function startServer() {
     app.use(vite.middlewares);
   }
 
-  const httpServer = app.listen(PORT, process.env.DESKTOP_MODE === '1' ? '127.0.0.1' : '0.0.0.0', () => {
-    console.log(`DR MAYSAM ERP server running on http://localhost:${PORT}`);
+  const host = isDesktop ? '127.0.0.1' : '0.0.0.0';
+  const listenPort = isDesktop ? Number(process.env.PORT ?? 0) : PORT;
+
+  const server = app.listen(listenPort, host, () => {
+    const addr = server.address();
+    const actualPort = typeof addr === 'object' && addr ? addr.port : listenPort;
+    console.log(`DR MAYSAM ERP server running on http://${host}:${actualPort}`);
+    if (isDesktop) {
+      console.log(`READY_PORT=${actualPort}`);
+    }
     // Run scheduled auto-backup check on startup and every hour
     const runScheduledCheck = () => {
       try {
@@ -3758,7 +3781,26 @@ async function startServer() {
     runScheduledCheck();
     const timer = setInterval(runScheduledCheck, 60 * 60 * 1000);
     timer.unref();
-    if (process.env.DESKTOP_MODE === '1') (globalThis as any).__DR_MAYSAM_HTTP_SERVER__ = httpServer;
+  });
+
+  let shuttingDown = false;
+  const shutdown = () => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    server.close(() => {
+      closeDatabaseSafely();
+      process.exit(0);
+    });
+    setTimeout(() => {
+      closeDatabaseSafely();
+      process.exit(0);
+    }, 3000).unref();
+  };
+
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+  process.on('message', (msg) => {
+    if (msg === 'shutdown') shutdown();
   });
 }
 
