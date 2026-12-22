@@ -3720,7 +3720,7 @@ app.post('/api/database/stress-clear', requireRole(['Admin']), (req: AuthedReque
 // ======================== VITE / STATIC ========================
 async function startServer() {
   if (process.env.NODE_ENV === 'production') {
-    const distDir = path.resolve(process.cwd(), 'dist');
+    const distDir = process.env.APP_DIST_DIR || path.resolve(process.cwd(), 'dist');
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       res.sendFile(path.resolve(distDir, 'index.html'));
@@ -3734,7 +3734,7 @@ async function startServer() {
     app.use(vite.middlewares);
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  const httpServer = app.listen(PORT, process.env.DESKTOP_MODE === '1' ? '127.0.0.1' : '0.0.0.0', () => {
     console.log(`DR MAYSAM ERP server running on http://localhost:${PORT}`);
     // Run scheduled auto-backup check on startup and every hour
     const runScheduledCheck = () => {
@@ -3758,6 +3758,7 @@ async function startServer() {
     runScheduledCheck();
     const timer = setInterval(runScheduledCheck, 60 * 60 * 1000);
     timer.unref();
+    if (process.env.DESKTOP_MODE === '1') (globalThis as any).__DR_MAYSAM_HTTP_SERVER__ = httpServer;
   });
 }
 
