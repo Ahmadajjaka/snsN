@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "build:server": "esbuild server.ts --bundle --platform=node --format=cjs --packages=external --target=node22 --outfile=build/server.cjs",
+    "build:server": "node -e \"require('node:fs').mkdirSync('build',{recursive:true})\" && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --target=node22 --outfile=build/server.cjs",
     "dist:win": "npm run build && npm run build:server && electron-builder --win nsis portable"
   },
   "dependencies": {
